@@ -42,9 +42,62 @@ function tell() { const now = new Date(); clock.textContent = now.toLocaleTimeSt
 tell(); setInterval(tell, 1000);
 
 /* ---- Videos play only while they are on screen ---- */
-const film = $("#film"); film.src = vw < 760 ? "/video/tissora-s.mp4" : "/video/tissora.mp4";
+const film = $("#film"), link = navigator.connection || {};
+// The sharpest file this browser can play. The small one only on 2G or 3G, with data saver, or after a real freeze
+const slow = link.saveData || /(^|-)[23]g$/.test(link.effectiveType || "");
+film.addEventListener("error", () => { if (!film.src.endsWith("/video/reel.mp4")) film.src = "/video/reel.mp4"; }, { once: true });
+film.src = slow ? "/video/reel-720.mp4" : film.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') === "probably" ? "/video/reel-hevc.mp4" : "/video/reel.mp4";
+let stuck = 0;
+film.addEventListener("waiting", () => { if (film.seeking) return; clearTimeout(stuck); stuck = setTimeout(() => { if (film.src.endsWith("/video/reel-720.mp4")) return; const at = film.currentTime; film.src = "/video/reel-720.mp4"; film.currentTime = at; film.play().catch(() => {}); }, 4000); });
+film.addEventListener("playing", () => clearTimeout(stuck));
 const plays = new IntersectionObserver((list) => { for (const { target: v, isIntersecting } of list) { if (isIntersecting) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.play?.().catch(() => {}); } else v.pause?.(); } }, { rootMargin: "240px" });
-$$("video").forEach((v) => { v.muted = true; plays.observe(v); });
+$$("video").forEach((v) => { v.muted = true; if (v !== film) plays.observe(v); });
+const run = (on) => { if (on === film.paused) { if (on) film.play().catch(() => {}); else film.pause(); } };
+const sound = $(".sound");
+sound.addEventListener("click", () => { film.muted = !film.muted; sound.setAttribute("aria-pressed", !film.muted); sound.textContent = film.muted ? "Sound on" : "Sound off"; });
+
+/* ---- The sides tell what the film is showing: from second, word, colours, symbols ---- */
+const acts = [
+  [0, "plan", C.pink, "#fff", ["eye", "heart", "sun", "fan", "rings", "leaves"]],
+  [5, "build", C.gold, C.ink, ["marigold", "hourglass", "fan", "knot", "daisy", "sun"]],
+  [11, "welcome", C.green, C.ink, ["diya", "marigold", "heart", "leaves", "eye", "daisy"]],
+  [22, "decorate", C.blush, C.ink, ["daisy", "marigold", "leaves", "knot", "diya", "rings"]],
+  [30, "perform", C.blue, C.ink, ["bars", "rings", "sun", "hourglass", "bars", "fan"]],
+  [36, "celebrate", C.pink, "#fff", ["marigold", "sun", "heart", "daisy", "diya", "knot"]],
+];
+const coats = [[C.gold, [C.pink, C.ink, C.gold]], [C.ink, [C.gold, C.pink, C.white]], [C.pink, [C.cream, C.gold, C.wine]], [C.green, [C.cream, C.gold, C.pink]], [C.blue, [C.ink, C.cream, C.pink]], [C.cream, [C.pink, C.gold, C.ink]], [C.blush, [C.ink, C.pink, C.gold]]];
+const left = $(".words"), wall = $(".wall"), wc = $("canvas", wall), wg = wc.getContext("2d"), wordEl = $(".act"), weEl = $(".words i");
+let act = -1, since = 0, rw = 0, sw = 0;
+function fitWord() {
+  if (!sw) return left.style.removeProperty("--fit");
+  left.style.setProperty("--fit", "100px");
+  const text = document.createRange(); text.selectNodeContents(wordEl);
+  left.style.setProperty("--fit", `${Math.min(((sw - 48) / (text.getBoundingClientRect().width || 200)) * 100, (vh - 49) * 0.44).toFixed(1)}px`);
+}
+function fitReel() {
+  rw = vw < 760 || vw / vh < 0.95 ? 0 : Math.round((vh * 9) / 16);
+  root.style.setProperty("--rw", rw ? `${rw}px` : "100vw");
+  sw = rw ? (vw - rw) / 2 + 2 : 0;
+  if (rw) { const d = Math.min(devicePixelRatio || 1, 2); wc.width = Math.round(sw * d); wc.height = Math.round((vh - 49) * d); }
+  fitWord();
+}
+function turnTo(n, t) {
+  act = n; since = t;
+  wordEl.textContent = acts[n][1]; left.style.backgroundColor = acts[n][2]; left.style.setProperty("--on", acts[n][3]); fitWord();
+  if (!still) [weEl, wordEl].forEach((e, i) => e.animate([{ transform: "translateY(105%)" }, { transform: "none" }], { duration: 750, delay: i * 70, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" }));
+}
+/** Tiles turn over one by one when the film moves on. */
+function paintWall(t) {
+  const w = wc.width, h = wc.height, s = w / 2, rows = Math.ceil(h / s), off = (h - rows * s) / 2;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < 2; c++) {
+    const n = r * 2 + c, k = cl((t - since - n * 0.05) / 0.5), old = k < 0.5, show = old ? (act + acts.length - 1) % acts.length : act;
+    const [bg, ink] = coats[(show * 3 + n * 2 + r) % 7];
+    wg.fillStyle = C.ink; wg.fillRect(c * s, off + r * s, s + 1, s + 1);
+    wg.save(); wg.translate((c + 0.5) * s, off + (r + 0.5) * s); wg.scale(Math.max(Math.abs(Math.cos(k * Math.PI)), 0.002), 1);
+    wg.fillStyle = bg; wg.fillRect(-s / 2 - 0.5, -s / 2 - 0.5, s + 1, s + 1);
+    draw(wg, acts[show][4][n % 6], 0, 0, s * 0.37, t + n, ink); wg.restore();
+  }
+}
 
 /* ---- The opening ---- */
 const hold = place($(".open")), reel = $(".reel"), bar = $(".reel-bar"), desk = $$(".desk > *").map((el) => { const [a, b] = el.dataset.m.split(",").map(Number); return { el, a, b, x: 0, y: 0 }; });
@@ -60,11 +113,21 @@ jobs.push((dt, t) => {
     const away = cl(p / 0.4) ** 1.25;
     for (const d of desk) { const pop = still ? 0 : (1 - came) * 60; d.el.style.transform = `translate3d(${(d.a * away * vw * 0.5 + mx * d.a * -46 + (d.held?.x || 0)).toFixed(1)}px, ${(d.b * away * vh * 0.98 + my * d.b * 16 + pop + Math.sin(t * 0.9 + d.a * 9 + d.b * 5) * (still || !d.a ? 0 : 5) + (d.held?.y || 0)).toFixed(1)}px, 0)`; if (came < 0.995) d.el.style.opacity = cl(came * 1.4); }
     // the film: a small window that grows until it is the whole screen
-    const s0 = small ? 0.72 : 0.35, s = mix(s0, 1, go), peek = small ? 0.2 : 0.19;
-    const top = (vh * s0 * 0 + mix(1 - peek * came, 0, go)) * vh; // where its top edge is
+    const s0 = small ? 0.72 : rw ? 0.76 : 0.5, s = mix(s0, 1, go), peek = small ? 0.2 : 0.19;
+    const top = mix(1 - peek * came, 0, go) * vh; // where its top edge is
     reel.style.transform = `translate3d(0, ${(top - vh * (1 - s)).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
-    reel.style.borderRadius = `${mix(26, 0, go).toFixed(1)}px`; reel.style.setProperty("--rim", (1 - go).toFixed(2)); bar.style.transform = `translateY(${(-105 * io((p - 0.26) / 0.14)).toFixed(1)}%)`; bar.style.fontSize = `${(small ? 17 : 13.5) / s0}px`;
-  }
+    reel.style.borderRadius = `${mix(26, 0, go).toFixed(1)}px`; reel.style.setProperty("--rim", (1 - go).toFixed(2));
+    bar.style.transform = `translateY(${(-105 * io((p - 0.26) / 0.14)).toFixed(1)}%)`; bar.style.fontSize = `${(small ? 17 : 13) / s0}px`;
+    // the sides close in as it reaches full height, and change with the film
+    const shut = 1 - io((p - 0.24) / 0.18), seen = shut < 1 && p < 1;
+    left.style.visibility = wall.style.visibility = seen ? "visible" : "hidden";
+    left.style.transform = `translate3d(${(-shut * 101).toFixed(2)}%,0,0)`; wall.style.transform = `translate3d(${(shut * 101).toFixed(2)}%,0,0)`;
+    sound.classList.toggle("is-in", p > 0.38 && p < 0.7);
+    let n = acts.length - 1; while (n && acts[n][0] > film.currentTime) n--;
+    if (n !== act) turnTo(n, t);
+    if (seen && rw && beat) paintWall(t);
+    run(!!shown && p < 1);
+  } else run(false);
   // the edge of the next part swells with the speed of the scroll
   if (Math.abs(work.top - y) < vh * 1.6) wave.style.transform = `scaleY(${(1 + cl(speed / 5200, -0.35, 0.7) + (still ? 0 : Math.sin(t * 1.8) * 0.04)).toFixed(3)})`;
 });
@@ -120,9 +183,9 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
 
 /* ---- Loading: counts real work, then the sheet lifts ---- */
 const load = $(".load"), num = $("b", load), under = $("i", load); let goal = 0.15, now = 0; const began = performance.now(); glide?.stop();
-const settle = () => { measure(); sticky(); dress(); rule(); };
+const settle = () => { measure(); fitReel(); sticky(); dress(); rule(); };
 Promise.all([document.fonts.load("40px League"), document.fonts.load("500 20px Inter"), document.fonts.load("20px Mono"), document.fonts.load("20px Pen")]).then(() => { goal = Math.max(goal, 0.6); settle(); });
-const ready = () => { goal = 1; }; film.readyState > 2 ? ready() : film.addEventListener("canplay", ready, { once: true }); setTimeout(ready, 5000);
+const ready = () => { goal = 1; }; if (film.readyState > 3) ready(); else film.addEventListener("canplaythrough", ready, { once: true }); setTimeout(ready, 5000);
 const count = (dt) => { if (shown) return; now = Math.min(goal, now + dt * (still ? 9 : 0.85)); num.textContent = Math.round(now * 100); under.style.transform = `scaleX(${now})`; if (now >= 1) { settle(); load.classList.add("is-done"); shown = performance.now() + 250; setTimeout(() => load.remove(), 1200); glide?.start(); if (location.hash) glide?.scrollTo(location.hash, { immediate: true }); } };
 jobs.push(count);
 let wide = vw, high = vh; addEventListener("resize", () => { if (innerWidth === wide && Math.abs(innerHeight - high) < 130) return; wide = innerWidth; high = innerHeight; settle(); }); addEventListener("load", settle);

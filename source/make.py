@@ -2,7 +2,7 @@
 R='/Users/akashdehingia/Chiru/2026-12-tissora/site/'
 WA='https://wa.me/917096092374'
 def s(name,cols,extra=''): return f'<canvas class="s {extra}" data-s="{name}" data-c="{cols}" aria-hidden="true"></canvas>'
-def vid(n,alt): return f'<video data-src="/video/{n}.mp4" poster="/video/{n}.jpg" muted loop playsinline preload="none" aria-label="{alt}"></video>'
+def vid(n,alt): return f'<video data-src="/video/{n}-hd.mp4" poster="/video/{n}-hd.jpg" muted loop playsinline preload="none" aria-label="{alt}"></video>'
 def pic(n,alt): return f'<img src="/img/{n}.webp" alt="{alt}" loading="lazy">'
 box='<i></i><i></i><i></i><i></i>'
 nav=[('home','Home','marigold','ink,gold,ink'),('services','Services','leaves','ink,ink'),('events','Events','knot','ink,ink'),('people','People','eye','ink,white,ink')]
@@ -74,7 +74,10 @@ html=f'''<!doctype html>
     <a class="bubble b1" href="#people" data-m="-1,-1.5" data-say="Dhruv"><img src="/img/dhruv.webp" alt="Dhruv"></a>
     <a class="bubble b2" href="#people" data-m="1,-1.3" data-say="Dipak"><img src="/img/dipak.webp" alt="Dipak"></a>
   </div>
-  <div class="reel" data-say="Scroll"><video id="film" poster="/video/poster.jpg" muted loop playsinline autoplay preload="auto" aria-label="An animated film: marigold doors, a wedding, décor, a dinner and a stage"></video><p class="reel-bar"><span>tissora.mp4</span><span>Scroll to play</span><span><i></i>Rec</span></p></div>
+  <div class="side words" aria-hidden="true"><span class="tall"><i>We</i></span><span class="tall"><i class="act">plan</i></span></div>
+  <div class="side wall" aria-hidden="true"><canvas></canvas></div>
+  <div class="reel" data-say="Scroll"><video id="film" poster="/video/reel.jpg" muted loop playsinline preload="auto" aria-label="The Tissora film: planning with a couple, a flower-lined venue, a welcome with folded hands, a white mandap, dancers on a stage and fireworks"></video><p class="reel-bar"><span>tissora.mp4</span><span>Scroll to play</span><span><i></i>Rec</span></p></div>
+  <button class="sound" type="button" aria-pressed="false" data-say="Listen">Sound on</button>
 </div></section>
 
 <section class="work" id="services">
