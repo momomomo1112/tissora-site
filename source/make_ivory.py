@@ -45,10 +45,14 @@ def pic(n, alt='', lazy=True):
     return f'<img src="/img/{n}.webp?v=9" alt="{alt}" {"loading=lazy" if lazy else ""} decoding="async">'
 
 
+def letters(w):
+    return ''.join(f'<i>{c}</i>' for c in w)
+
+
 def panel(i, s):
     n, im, line, items = s
-    return f'''<article class="panel{' flip' if i % 2 else ''}"><div class="side"><div class="say"><p>{line}</p><ul>{''.join(f'<li>{x}</li>' for x in items)}</ul></div></div>
-<div class="photo">{pic(im)}<span class="big over" aria-hidden="true">{n}</span></div><h3 class="big">{n}</h3></article>'''
+    return f'''<article class="panel{' flip' if i % 2 else ''}"><div class="inner"><div class="side"><div class="say"><p>{line}</p><ul>{''.join(f'<li>{x}</li>' for x in items)}</ul></div></div>
+<div class="photo"><div class="pic">{pic(im)}</div><div class="clip"><video muted loop playsinline preload="none" data-src="/video/do-{im}.mp4" aria-hidden="true"></video></div><span class="big over" aria-hidden="true">{letters(n)}</span></div><h3 class="big" aria-label="{n}"><span aria-hidden="true">{letters(n)}</span></h3></div></article>'''
 
 
 html = f'''<!doctype html>
@@ -63,7 +67,6 @@ html = f'''<!doctype html>
 <link rel="icon" href="/img/icon.svg">
 <link rel="preload" href="/fonts/Italiana.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ImperialScript.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/img/rooms/hall.webp?v=9" as="image">
 <link rel="stylesheet" href="/css/ivory.css">
 <script src="/js/first.js"></script>
 <script type="module" src="/js/ivory.js"></script>
@@ -75,7 +78,7 @@ html = f'''<!doctype html>
 <div class="sheet" id="sheet" hidden><nav aria-label="Main">{''.join(f'<a href="{u}">{n}</a>' for n, u in nav)}</nav><p><a href="mailto:tissoraconcepts@gmail.com">tissoraconcepts@gmail.com</a><br><a href="tel:+917096092374">+91 70960 92374</a></p></div>
 <main>
 <section class="rooms" id="home"><div class="stage">
-  <div class="door"><video id="live" muted loop autoplay playsinline preload="auto" poster="/video/start.jpg" src="/video/start.mp4" aria-label="The Tissora film: planning, a flower gate, a welcome, a white mandap, dancers and a palace at night. It moves forward and back as you scroll."></video><video id="scrub" muted playsinline preload="auto" aria-hidden="true"></video></div>
+  <div class="door"><video id="live" muted loop autoplay playsinline preload="auto" aria-label="The Tissora film: planning, a flower gate, a welcome, a white mandap, dancers and a palace at night. It moves forward and back as you scroll."><source media="(max-width: 820px), (max-aspect-ratio: 1/1)" src="/video/start.mp4" type="video/mp4"><source src="/video/start-wide.mp4" type="video/mp4"></video><video id="scrub" muted playsinline preload="auto" aria-hidden="true"></video></div>
   <canvas aria-hidden="true"></canvas>
   <div class="shade"></div><div class="veil"></div>
   {''.join(f"""<div class="room{' first' if i == 0 else ''}" data-i="{i}">{head(a, b, 'h1' if i == 0 else 'h2')}<p>{c}</p></div>""" for i, (_, a, b, c) in enumerate(rooms))}
@@ -87,7 +90,7 @@ html = f'''<!doctype html>
 
 <section class="services" id="services">
   <div class="intro">{head('', 'What we do')}<p>Book us for all six, or only the one you need.</p></div>
-  {''.join(panel(i, s) for i, s in enumerate(services))}
+  <div class="stack">{''.join(panel(i, s) for i, s in enumerate(services))}</div>
 </section>
 
 <section class="film" id="film">
