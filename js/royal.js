@@ -33,14 +33,12 @@ const narrow = () => matchMedia("(max-width: 860px), (max-aspect-ratio: 1/1)").m
 const film = $("#film"), link = navigator.connection || {};
 const slow = link.saveData || /(^|-)[23]g$/.test(link.effectiveType || "");
 film.muted = true;
-film.addEventListener("error", () => { if (!film.src.endsWith("/video/reel.mp4")) film.src = "/video/reel.mp4"; }, { once: true });
-film.src = slow ? "/video/reel-720.mp4" : film.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') === "probably" ? "/video/reel-hevc.mp4" : "/video/reel.mp4";
+film.addEventListener("error", () => { if (!film.src.endsWith("/video/film.mp4")) film.src = "/video/film.mp4"; }, { once: true });
+film.src = slow ? "/video/film-720.mp4" : film.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') === "probably" ? "/video/film-hevc.mp4" : "/video/film.mp4";
 let stuck = 0;
-film.addEventListener("waiting", () => { if (film.seeking) return; clearTimeout(stuck); stuck = setTimeout(() => { if (film.src.endsWith("/video/reel-720.mp4")) return; const at = film.currentTime; film.src = "/video/reel-720.mp4"; film.currentTime = at; film.play().catch(() => {}); }, 4000); });
+film.addEventListener("waiting", () => { if (film.seeking) return; clearTimeout(stuck); stuck = setTimeout(() => { if (film.src.endsWith("/video/film-720.mp4")) return; const at = film.currentTime; film.src = "/video/film-720.mp4"; film.currentTime = at; film.play().catch(() => {}); }, 4000); });
 film.addEventListener("playing", () => clearTimeout(stuck));
 const run = (on) => { if (on === film.paused) { if (on) film.play().catch(() => {}); else film.pause(); } };
-const sound = $(".sound");
-sound.addEventListener("click", () => { film.muted = !film.muted; sound.setAttribute("aria-pressed", !film.muted); sound.textContent = film.muted ? "Play with sound" : "Turn sound off"; });
 
 /* ---- What the film is showing, in words beside it ---- */
 const acts = [[0, "We", "Plan", "Your ideas, the dates, the budget and every name on the list."], [5, "We", "Build", "Gates, arches and a mandap made for your venue."], [11, "We", "Welcome", "Folded hands, cool sherbet and a fresh garland for every guest."], [22, "We", "Decorate", "White roses, candles and silk, from the door to the stage."], [30, "We", "Perform", "Dancers, artists, sound and light, all on time."], [36, "You", "Celebrate", "The night belongs to you."]];

@@ -1,9 +1,9 @@
-"""Writes site-royal/index.html. Words, services, people and promises live here."""
+"""Writes site/index.html. Words, services, people and promises live here."""
 import math
 import random
 import sys
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/Users/akashdehingia/Chiru/2026-12-tissora/site-royal/index.html'
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/Users/akashdehingia/Chiru/2026-12-tissora/site/index.html'
 WA = 'https://wa.me/917096092374'
 
 
@@ -44,7 +44,7 @@ LOTUS = ('<svg class="lotus" viewBox="0 0 220 24" aria-hidden="true"><path d="M0
 
 
 def pic(n, alt, eager=False):
-    return f'<img src="/img/{n}.webp" alt="{alt}" {"" if eager else "loading=lazy"} decoding="async">'
+    return f'<img src="/img/{"" if n in ("dhruv", "madhav", "dipak") else "scenes/"}{n}.webp" alt="{alt}" {"" if eager else "loading=lazy"} decoding="async">'
 
 
 services = [
@@ -122,8 +122,8 @@ html = f'''<!doctype html>
   <div class="hall">
     <div class="room edge"></div>
     <div class="act-l"><p class="act-title" aria-hidden="true"></p></div>
-    <div class="reel"><video id="film" poster="/video/reel.jpg" muted loop playsinline preload="auto" aria-label="The Tissora film: planning with a couple, a flower gate, a welcome with folded hands, a white mandap, dancers on a stage and a palace with fireworks"></video>{arch(900, 1600, 420, 'big')}</div>
-    <div class="act-r"><p class="act-text" aria-hidden="true"></p><button class="sound" type="button" aria-pressed="false">Play with sound</button></div>
+    <div class="reel"><video id="film" poster="/video/film.jpg" muted loop playsinline preload="auto" aria-label="The Tissora film: planning with a couple, a flower gate, a welcome with folded hands, a white mandap, dancers on a stage and a palace with fireworks"></video>{arch(900, 1600, 420, 'big')}</div>
+    <div class="act-r"><p class="act-text" aria-hidden="true"></p></div>
   </div>
   <div class="glow"></div>
   <div class="leafs" aria-hidden="true"><div class="gate gl"><img src="/img/door.webp" srcset="/img/door-s.webp 900w, /img/door.webp 1600w" sizes="(max-width: 760px) 110vw, 56vw" alt=""></div><div class="gate gr"><img src="/img/door.webp" srcset="/img/door-s.webp 900w, /img/door.webp 1600w" sizes="(max-width: 760px) 110vw, 56vw" alt=""></div></div>
@@ -176,7 +176,7 @@ html = f'''<!doctype html>
 </html>
 '''
 for i, (v, n, d) in enumerate(frames):
-    html = html.replace('{F%d}' % i, f'<article class="hung"><div class="frame"><video data-src="/video/{v}.mp4" poster="/video/{v}.jpg" muted loop playsinline preload="none" aria-label="{n}"></video><img src="/img/frame.webp" alt="" loading="lazy" width="1100" height="1442"></div><h3 class="royal">{n}</h3><p>{d}</p></article>')
+    html = html.replace('{F%d}' % i, f'<article class="hung"><div class="frame"><video data-src="/video/scene-{v}.mp4" poster="/video/scene-{v}.jpg" muted loop playsinline preload="none" aria-label="{n}"></video><img src="/img/frame.webp" alt="" loading="lazy" width="1100" height="1442"></div><h3 class="royal">{n}</h3><p>{d}</p></article>')
 html = html.replace('Three friends of a good party. Call any one of them.', 'Three co-founders. Call any one of them.')
 open(OUT, 'w').write(html)
 open(OUT.replace('index.html', 'css/torn.css'), 'w').write('.paper { clip-path: polygon(' + torn() + '); }\n')
