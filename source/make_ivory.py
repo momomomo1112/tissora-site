@@ -36,7 +36,7 @@ def head(script, caps, tag='h2', cls=''):
 
 
 def pic(n, alt='', lazy=True):
-    return f'<img src="/img/{n}.webp" alt="{alt}" {"loading=lazy" if lazy else ""} decoding="async">'
+    return f'<img src="/img/{n}.webp?v=4" alt="{alt}" {"loading=lazy" if lazy else ""} decoding="async">'
 
 
 ORN = '<svg class="orn" viewBox="0 0 240 14" aria-hidden="true"><path d="M0 7H108M132 7H240" stroke="currentColor" fill="none"/><path d="M120 1L126 7L120 13L114 7Z" fill="currentColor"/></svg>'
