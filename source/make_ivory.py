@@ -8,7 +8,7 @@ MAP = 'https://www.google.com/maps/search/?api=1&amp;query=1006%2C%20I%20Square%
 
 # picture, script word (only the welcome has one), name, line
 rooms = [
-    ('hall', 'Beautifully', 'Hosted', 'Tissora Concepts plans, builds and runs events from Ahmedabad.'),
+    ('hall', 'Beautifully', 'Hosted', 'Tissora Events plans, builds and runs events from Ahmedabad.'),
     ('corporate', '', 'Corporate events', 'Stage, sound, lights and LED walls, with our own team on site.'),
     ('private', '', 'Private parties', 'Birthdays, anniversaries and family dinners.'),
     ('live', '', 'Live evenings', 'We book the artist or DJ, build the stage and light it.'),
@@ -58,8 +58,8 @@ html = f'''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#fbfaf7">
-<title>Tissora Concepts, event design and production in Ahmedabad</title>
-<meta name="description" content="Tissora Concepts designs, builds and hosts corporate events, private parties, live evenings, destination events and weddings from Ahmedabad.">
+<title>Tissora Events, event design and production in Ahmedabad</title>
+<meta name="description" content="Tissora Events designs, builds and hosts corporate events, private parties, live evenings, destination events and weddings from Ahmedabad.">
 <link rel="icon" href="/img/icon.svg">
 <link rel="preload" href="/fonts/Italiana.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ImperialScript.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,7 +70,7 @@ html = f'''<!doctype html>
 </head>
 <body>
 <header class="bar"><button class="menu" type="button" aria-expanded="false" aria-controls="sheet"><i></i><span>Menu</span></button>
-<a class="logo" href="#home"><img src="/img/logo.png" alt="Tissora Concepts" width="784" height="175"></a>
+<a class="logo" href="#home"><img src="/img/wordmark.png" alt="Tissora Events" width="784" height="98"></a>
 <div class="right"><a class="tel" href="tel:+917096092374">+91 70960 92374</a><a href="#enquire">Plan<span class="long"> an event</span></a></div></header>
 <div class="sheet" id="sheet" hidden><nav aria-label="Main">{''.join(f'<a href="{u}">{n}</a>' for n, u in nav)}</nav><p><a href="mailto:tissoraconcepts@gmail.com">tissoraconcepts@gmail.com</a><br><a href="tel:+917096092374">+91 70960 92374</a></p></div>
 <main>
@@ -110,7 +110,7 @@ html = f'''<!doctype html>
   <div class="hand">{pic('hand', 'A gloved hand holding a card with your message')}<p class="msg">Hello Tissora. We would like to plan an event.</p></div>
 </section>
 </main>
-<footer class="foot"><img src="/img/logo.png" alt="Tissora Concepts" width="784" height="175" loading="lazy">
+<footer class="foot"><img src="/img/wordmark.png" alt="Tissora Events" width="784" height="98" loading="lazy">
   <div class="cols"><div><h2>Write or call</h2><a href="mailto:tissoraconcepts@gmail.com">tissoraconcepts@gmail.com</a><a href="tel:+917096092374">+91 70960 92374</a><a href="{WA}" target="_blank" rel="noopener">WhatsApp</a></div>
   <div><h2>Visit</h2><a href="{MAP}" target="_blank" rel="noopener">1006, I Square Corporate Park, Science City Road, behind Marengo CIMS Hospital, Ahmedabad</a><p>9 AM to 8 PM</p></div>
   <div><h2>On this page</h2>{''.join(f'<a href="{u}">{n}</a>' for n, u in nav)}</div></div></footer>

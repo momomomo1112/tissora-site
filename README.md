@@ -1,6 +1,6 @@
-# Tissora Concepts
+# Tissora Events
 
-Website for Tissora Concepts, event design and production in Ahmedabad: corporate events, private parties, live evenings, destination events and weddings. Plain HTML, CSS and JS, no build step.
+Website for Tissora Events, event design and production in Ahmedabad: corporate events, private parties, live evenings, destination events and weddings. Plain HTML, CSS and JS, no build step.
 Preview: https://tissora.enroerp.com (hidden from search engines until launch).
 
 - `index.html` is written by `source/make_ivory.py`: change words, events, services and people there.
