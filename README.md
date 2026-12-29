@@ -1,12 +1,14 @@
 # Tissora Concepts
 
-Website for Tissora Concepts, weddings and events in Ahmedabad. Plain HTML, CSS and JS, no build step.
+Website for Tissora Concepts, weddings and celebrations from Ahmedabad. Plain HTML, CSS and JS, no build step.
 Preview: https://tissora.enroerp.com (hidden from search engines until launch).
 
-- `index.html` is written by `source/make.py`: change words, services, events and people there.
-- `js/symbols.js`: the small moving symbols and the pixel name. `js/site.js`: everything that moves, on one clock.
-- `video/reel*.mp4`: the client's own reel (1080x1920, 40 s). HEVC where the browser plays it, H.264 elsewhere, a 720 file only for 2G/3G, data saver or a real freeze. The words beside it follow the film: `acts` in `js/site.js`. The first animated film is `source/film.js`, no longer used.
+- `index.html` is written by `source/make_royal.py`: change words, services, people and promises there.
+- `js/royal.js`: the doors, the film, the book that turns, the petals, the WhatsApp message. One clock for all.
+- `css/royal.css`: the look. `css/torn.css` is written by `make_royal.py` (the torn paper edge).
+- `video/reel*.mp4`: the client's own reel, 1080x1920. HEVC where it plays, H.264 elsewhere, 720 only for 2G/3G, data saver or a real freeze. The loops in the gold frames and all pictures in arches are cut from it.
+- Door, gold frame, border, wax seal and velvet were made for this site with an image model.
 - The form saves nothing. It writes a WhatsApp message for the visitor to send.
 - Before launch: remove `noindex` in `index.html`, `robots.txt` and `.htaccess`.
 
-Fonts: League Gothic, Inter, DM Mono, Nanum Pen Script (SIL OFL). Lenis (MIT). Photos and event clips come from the client's old site.
+Fonts: Rozha One, Instrument Serif, Luxurious Script, Cormorant Garamond (SIL OFL). Lenis (MIT).
