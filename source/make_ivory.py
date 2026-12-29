@@ -82,6 +82,7 @@ html = f'''<!doctype html>
 <div class="sheet" id="sheet" hidden><nav aria-label="Main">{''.join(f'<a href="{u}">{n}</a>' for n, u in nav)}</nav><p><a href="mailto:tissoraconcepts@gmail.com">tissoraconcepts@gmail.com</a><br><a href="tel:+917096092374">+91 70960 92374</a></p></div>
 <main>
 <section class="rooms" id="home"><div class="stage">
+  <div class="door"><video id="live" muted loop autoplay playsinline preload="auto" aria-label="The Tissora film, playing silently: planning, a flower gate, a welcome, a white mandap, dancers and a palace at night"></video></div>
   <canvas aria-hidden="true"></canvas>
   <div class="shade"></div><div class="veil"></div>
   {''.join(f"""<div class="room{' first' if i == 0 else ''}" data-i="{i}">{head(a, b, 'h1' if i == 0 else 'h2')}<p>{c}</p></div>""" for i, (_, a, b, c) in enumerate(rooms))}
