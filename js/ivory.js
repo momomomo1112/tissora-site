@@ -48,7 +48,7 @@ void main(){
   vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
   vec2 ua = ((px - at) / sa + doorA) / pic;
   vec3 a = texture(A, clamp(ua, 0., 1.)).rgb;
-  if (wide <= 0.) { o = vec4(a, 1.); return; }
+  if (wide <= 0.) { o = vec4(a + (fract(sin(dot(floor(px), vec2(12.9898, 78.233))) * 43758.5453) - .5) * .045, 1.); return; }
   vec2 q = vec2(px.x - at.x, at.y - px.y) / wide;
   float d = arch(q) * wide;
   vec2 ub = ((px - res * .5) / sb + pic * .5) / pic;
@@ -57,7 +57,9 @@ void main(){
   float inside = smoothstep(.75, -.75, d) * open;
   vec3 c = mix(a, b, inside);
   float g = smoothstep(line * 2.2 + .8, line * 2.2 - .8, abs(d)) * line;
-  c = mix(c, vec3(.80, .66, .42), g);
+  c = mix(c, vec3(.93, .92, .89), g);
+  // a little film grain, the same in every picture
+  c += (fract(sin(dot(floor(px), vec2(12.9898, 78.233))) * 43758.5453) - .5) * .045;
   // In the hall the doorway is really open: the film plays behind the picture until the next room takes over
   float solid = 1. - hole * smoothstep(.75, -.75, d) * (1. - open) * (1. - g);
   o = vec4(c * solid, solid);
@@ -78,7 +80,7 @@ function build() {
   gl.uniform1i(U.A, 0); gl.uniform1i(U.B, 1); gl.uniform2f(U.pic, W, H);
 }
 async function load(i) {
-  const r = await fetch(`/img/rooms/${names[i]}${small ? "-s" : ""}.webp`), bmp = await createImageBitmap(await r.blob());
+  const r = await fetch(`/img/rooms/${names[i]}${small ? "-s" : ""}.webp?v=6`), bmp = await createImageBitmap(await r.blob());
   const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp); gl.generateMipmap(gl.TEXTURE_2D);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -121,7 +123,7 @@ jobs.push(() => {
   // Words leave as the door opens and the next ones come once you are inside
   rooms.forEach((r, n) => { const v = n === i ? 1 - soft(0.04, 0.3, k) : n === i + 1 ? soft(0.72, 1, k) : 0; if (r.was === v) return; r.was = v; r.style.opacity = v; r.style.visibility = v ? "visible" : "hidden"; r.style.transform = `translate3d(0, ${((1 - v) * (n === i ? -18 : 26)).toFixed(1)}px, 0)`; });
   const dark = i === 0 ? soft(0.55, 0.95, k) : 1; if (shade.was !== dark) { shade.was = dark; shade.style.opacity = dark; }
-  const now = k > 0.6 ? i + 1 : i; if (dots.was !== now) { dots.was = now; marks.forEach((m, n) => (n === now ? m.setAttribute("aria-current", "true") : m.removeAttribute("aria-current"))); dots.classList.toggle("is-ink", now === 0); const night = now === 1 || now === 2 || now === 3; bar.classList.toggle("is-light", night); veil.classList.toggle("is-dark", night); }
+  const now = k > 0.6 ? i + 1 : i; if (dots.was !== now) { dots.was = now; marks.forEach((m, n) => (n === now ? m.setAttribute("aria-current", "true") : m.removeAttribute("aria-current"))); dots.classList.toggle("is-ink", now === 0); const night = now === 1 || now === 2; bar.classList.toggle("is-light", night); veil.classList.toggle("is-dark", night); }
   bar.classList.toggle("is-solid", y > house.top + house.h - vh - 60);
 });
 
@@ -132,11 +134,7 @@ if (!still) jobs.push(() => { for (const d of drift) { const k = (y + vh - d.p.t
 new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!film.src) { film.src = best; film.preload = "auto"; } } }, { rootMargin: "1200px" }).observe(film);
 new IntersectionObserver(([e]) => { if (e.isIntersecting) film.play().catch(() => {}); else film.pause(); }, { threshold: 0.15 }).observe(film);
 
-/* ---- Heads arrive once ---- */
-const seen = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { e.target.classList.remove("wait"); seen.unobserve(e.target); } }, { threshold: 0.35 });
-if (!still) $$("section:not(.rooms) .head").forEach((h) => { h.classList.add("wait"); seen.observe(h); });
-
-/* ---- The message on the card ---- */
+/* ---- The message ---- */
 const form = $(".ask"), msg = $(".msg"), send = $(".send");
 function write() {
   const v = (n) => form.elements[n].value.trim(), what = v("what").toLowerCase();

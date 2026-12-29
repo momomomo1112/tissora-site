@@ -4,10 +4,10 @@ Website for Tissora Concepts, event design and production in Ahmedabad: corporat
 Preview: https://tissora.enroerp.com (hidden from search engines until launch).
 
 - `index.html` is written by `source/make_ivory.py`: change words, events, services and people there.
-- `js/ivory.js`: the walk through the palace arches (one small WebGL picture layer), the drifting pictures, the film, the message on the card.
-- `css/ivory.css`: the look. `css/torn.css` is written by `make_ivory.py` (the torn paper edge).
+- `js/ivory.js`: the walk through the palace arches (one small WebGL picture layer), the drifting pictures, the film, the WhatsApp message.
+- `css/ivory.css`: the look.
 - `video/film*.mp4`: the client's own reel, silent, 972x1728. HEVC where it plays, H.264 elsewhere, 720 only for 2G/3G, data saver or a real freeze.
-- The event and service pictures, the gold frame, the seal and the gloved hand were made with an image model. Swap them for real event photos as soon as there are some: same names in `img/` and `img/rooms/`.
+- The event and service pictures are stand-ins made with an image model, recropped and turned black and white. Swap them for real event photos as soon as there are some: same names in `img/` and `img/rooms/`. The founders are real photos.
 - The form saves nothing. It writes a WhatsApp message for the visitor to send.
 - Before launch: remove `noindex` in `index.html`, `robots.txt` and `.htaccess`.
 
