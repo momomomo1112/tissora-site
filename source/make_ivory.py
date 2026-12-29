@@ -35,7 +35,7 @@ def head(script, caps, tag='h2'):
 
 
 def pic(n, alt='', lazy=True):
-    return f'<img src="/img/{n}.webp?v=6" alt="{alt}" {"loading=lazy" if lazy else ""} decoding="async">'
+    return f'<img src="/img/{n}.webp?v=7" alt="{alt}" {"loading=lazy" if lazy else ""} decoding="async">'
 
 
 def panel(i, s):
@@ -56,7 +56,7 @@ html = f'''<!doctype html>
 <link rel="icon" href="/img/icon.svg">
 <link rel="preload" href="/fonts/Italiana.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ImperialScript.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/img/rooms/hall.webp?v=6" as="image">
+<link rel="preload" href="/img/rooms/hall.webp?v=7" as="image">
 <link rel="stylesheet" href="/css/ivory.css">
 <script src="/js/first.js"></script>
 <script type="module" src="/js/ivory.js"></script>

@@ -80,7 +80,7 @@ function build() {
   gl.uniform1i(U.A, 0); gl.uniform1i(U.B, 1); gl.uniform2f(U.pic, W, H);
 }
 async function load(i) {
-  const r = await fetch(`/img/rooms/${names[i]}${small ? "-s" : ""}.webp?v=6`), bmp = await createImageBitmap(await r.blob());
+  const r = await fetch(`/img/rooms/${names[i]}${small ? "-s" : ""}.webp?v=7`), bmp = await createImageBitmap(await r.blob());
   const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp); gl.generateMipmap(gl.TEXTURE_2D);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);

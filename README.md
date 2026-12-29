@@ -7,7 +7,7 @@ Preview: https://tissora.enroerp.com (hidden from search engines until launch).
 - `js/ivory.js`: the walk through the palace arches (one small WebGL picture layer), the drifting pictures, the film, the WhatsApp message.
 - `css/ivory.css`: the look.
 - `video/film*.mp4`: the client's own reel, silent, 972x1728. HEVC where it plays, H.264 elsewhere, 720 only for 2G/3G, data saver or a real freeze.
-- The event and service pictures are stand-ins made with an image model, recropped and turned black and white. Swap them for real event photos as soon as there are some: same names in `img/` and `img/rooms/`. The founders are real photos.
+- The event and service pictures are stand-ins made with an image model, recropped. Swap them for real event photos as soon as there are some: same names in `img/` and `img/rooms/`. The founders are real photos.
 - The form saves nothing. It writes a WhatsApp message for the visitor to send.
 - Before launch: remove `noindex` in `index.html`, `robots.txt` and `.htaccess`.
 
