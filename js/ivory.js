@@ -16,15 +16,37 @@ const travel = (to, seconds) => (glide ? glide.scrollTo(to, { duration: seconds,
 const spots = [], spot = (el) => { const o = { el, top: 0, h: 1 }; spots.push(o); return o; };
 const narrow = () => matchMedia("(max-width: 820px), (max-aspect-ratio: 1/1)").matches;
 
-/* ---- The film: the sharpest file this browser plays; the small one on 2G or 3G, with data saver, or after a real freeze ---- */
-const film = $("#film-v"), link = navigator.connection || {};
+/* ---- The film stands in the doorway. On the welcome it plays; from there the scroll moves it, forward and back.
+   A short clip starts at once, the whole film is fetched behind it and takes over without a jump. ---- */
+const live = $("#live"), scrub = $("#scrub"), link = navigator.connection || {};
 const slow = link.saveData || /(^|-)[23]g$/.test(link.effectiveType || "");
-const best = slow ? "/video/film-720.mp4" : film.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') === "probably" ? "/video/film-hevc.mp4" : "/video/film.mp4";
-function mind(v) {
-  let stuck = 0; v.muted = true;
-  v.addEventListener("error", () => { if (v.src && !v.src.endsWith("/video/film.mp4")) v.src = "/video/film.mp4"; }, { once: true });
-  v.addEventListener("waiting", () => { if (v.seeking) return; clearTimeout(stuck); stuck = setTimeout(() => { if (v.src.endsWith("-720.mp4")) return; const at = v.currentTime; v.src = "/video/film-720.mp4"; v.currentTime = at; v.play().catch(() => {}); }, 4000); });
-  v.addEventListener("playing", () => clearTimeout(stuck));
+const best = slow ? "/video/scroll-720.mp4" : scrub.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') === "probably" ? "/video/scroll-hevc.mp4" : "/video/scroll.mp4";
+const START = 1, END = 39.6; // the clip begins one second into the film
+let ready = false, on = false, arming = false, t0 = START, cur = START, asked = -1;
+live.muted = scrub.muted = true;
+const run = () => { if (live.paused) live.play().catch(() => {}); };
+async function fetchFilm(url) {
+  const blob = await (await fetch(url)).blob();
+  scrub.src = URL.createObjectURL(new Blob([blob], { type: "video/mp4" }));
+  await new Promise((ok, no) => { scrub.addEventListener("loadeddata", ok, { once: true }); scrub.addEventListener("error", no, { once: true }); scrub.load(); });
+  await scrub.play().then(() => scrub.pause()).catch(() => {}); // phones only show new pictures once a video has played
+  ready = true; scrub.dataset.ready = "1";
+}
+fetchFilm(best).catch(() => fetchFilm("/video/scroll.mp4").catch(() => {}));
+addEventListener("touchstart", run, { once: true, passive: true });
+// p: how far the scroll is through the film, 0 to 1. Chrome falls to 30 frames a second if the film itself is left playing, so only the clip plays.
+function film(p, dt, seen) {
+  if (!seen) { if (!live.paused) live.pause(); return; }
+  if (!ready) return run();
+  if (!on && !arming) {
+    if (p <= 0) return run();
+    arming = true; live.pause(); t0 = cur = asked = START + live.currentTime; scrub.currentTime = cur;
+    scrub.addEventListener("seeked", () => { arming = false; on = true; scrub.classList.add("is-on"); }, { once: true });
+  }
+  cur += (mix(t0, END, cl(p)) - cur) * (1 - Math.exp(-dt / 0.08));
+  if (!on || scrub.seeking) return;
+  if (p <= 0 && Math.abs(cur - t0) < 0.03) { on = false; scrub.classList.remove("is-on"); return run(); }
+  if (Math.abs(cur - asked) > 1 / 50) { asked = cur; scrub.currentTime = cur; }
 }
 
 /* ---- The house: each picture has an arch, and the next event stands behind it ---- */
@@ -64,11 +86,7 @@ void main(){
   float solid = 1. - hole * smoothstep(.75, -.75, d) * (1. - open) * (1. - g);
   o = vec4(c * solid, solid);
 }`;
-const door = $(".door"), live = $("#live");
-mind(film); mind(live);
-live.src = best; live.addEventListener("loadedmetadata", () => { if (live.currentTime < 1) live.currentTime = 1.2; }, { once: true });
-live.addEventListener("playing", () => door.classList.add("is-live"), { once: true });
-const play = (on) => { if (on === live.paused) { if (on) live.play().catch(() => {}); else live.pause(); } };
+const door = $(".door"), beats = $$(".beat").map((el) => ({ el, a: +el.dataset.a, b: +el.dataset.b }));
 let U = null;
 const tex = names.map(() => null);
 function build() {
@@ -80,7 +98,7 @@ function build() {
   gl.uniform1i(U.A, 0); gl.uniform1i(U.B, 1); gl.uniform2f(U.pic, W, H);
 }
 async function load(i) {
-  const r = await fetch(`/img/rooms/${names[i]}${small ? "-s" : ""}.webp?v=7`), bmp = await createImageBitmap(await r.blob());
+  const r = await fetch(`/img/rooms/${names[i]}${small ? "-s" : ""}.webp?v=8`), bmp = await createImageBitmap(await r.blob());
   const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp); gl.generateMipmap(gl.TEXTURE_2D);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -90,22 +108,24 @@ let drawn = "", cw = 0, ch = 0;
 function sizeCanvas() { const d = Math.min(devicePixelRatio || 1, small ? 2 : 1.75); cw = canvas.width = Math.round(vw * d); ch = canvas.height = Math.round(canvas.clientHeight * d); gl?.viewport(0, 0, cw, ch); drawn = ""; }
 // In the hall the arch is real: where its foot stands and half its width, in the picture's own pixels
 const real = small ? { x: 745, y: 864, w: 196 } : { x: 1275, y: 922, w: 209 };
-const UNIT = 1.12, REST = 0.4, NEAR = 1.3, ARCH = 2.68;
-const place = () => cl((y - house.top) / (vh * UNIT), 0, 5.8);
-const goRoom = (i) => travel(house.top + (i + (i ? 0.12 : 0)) * UNIT * vh, 1.6 + Math.abs(i - place()) * 0.35);
+const FILM = 4.5, UNIT = 0.95, REST = 0.4, NEAR = 1.3, ARCH = 2.68;
+const place = () => cl((y - house.top - FILM * vh) / (vh * UNIT), 0, 5.8);
+const goRoom = (i) => travel(i ? house.top + FILM * vh + (i + 0.12) * UNIT * vh : house.top, 1.6 + Math.abs(i - place()) * 0.35);
 marks.forEach((b) => b.addEventListener("click", () => goRoom(+b.dataset.go)));
-jobs.push(() => {
+jobs.push((dt) => {
   const here = y < house.top + house.h;
-  if (!here) { bar.classList.add("is-solid"); play(false); return; }
-  const q = place(), i = Math.min(5, Math.floor(q)), f = q - i, k = i < 5 ? cl((f - REST) / (1 - REST)) : 0, e = k * k * (3 - 2 * k);
+  if (!here) { bar.classList.add("is-solid"); film(1, dt, false); return; }
+  const p = cl((y - house.top) / vh, 0, FILM), grow = io(p / 0.9), q = place(), i = Math.min(5, Math.floor(q)), f = q - i, k = i < 5 ? cl((f - REST) / (1 - REST)) : 0, e = k * k * (3 - 2 * k);
   if (gl && U && tex[i]) {
     const base = Math.max(cw / W, ch / H), next = tex[i + 1] && k > 0;
     const stay = 1 + 0.035 * cl(i < 5 ? f + REST : f); // the picture never stands quite still
     let sa = base * stay, wide = 0, open = 1, line = 1, foot, at;
     if (i === 0) {
-      sa = base * NEAR * Math.exp(Math.log(7.4) * e); foot = [real.x, real.y];
+      // the hall comes closer until the film fills the doorway, waits there, and opens into the first event
+      const d = cw / vw, high = ch / d, near = base * NEAR, full = Math.max(near, ((small ? high * 0.47 : (high - 96) / ARCH) * d) / real.w);
+      sa = mix(1, 1.0001, p) * Math.exp(mix(Math.log(near), Math.log(full), grow)) * Math.exp(Math.log((9.6 * base) / full) * e); foot = [real.x, real.y];
       const from = [cw / 2 + (real.x - W / 2) * base, ch / 2 + (real.y - H / 2) * base];
-      at = [mix(from[0], cw / 2, e), mix(from[1], ch * 1.35, e ** 1.5)]; wide = real.w * sa; open = soft(0.02, 0.4, k); line = soft(0.02, 0.3, k);
+      at = [mix(mix(from[0], cw / 2, grow), cw / 2, e), mix(mix(from[1], ch * 1.002, grow), ch * 1.35, e ** 1.5)]; wide = real.w * sa; open = soft(0.02, 0.4, k); line = soft(0.02, 0.3, k);
     } else {
       sa *= 1 + 0.22 * e; foot = [W / 2, H * 0.72];
       at = [cw / 2, mix(ch / 2 + (foot[1] - H / 2) * base, ch * 1.3, e ** 1.3)]; wide = Math.max(cw, ch * 0.72) * 1.02 * e ** 1.6;
@@ -116,23 +136,26 @@ jobs.push(() => {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, next ? tex[i + 1] : tex[i]);
       gl.uniform2f(U.res, cw, ch); gl.uniform2f(U.doorA, ...foot); gl.uniform1f(U.hole, i === 0 ? 1 : 0); gl.uniform2f(U.at, ...at); gl.uniform1f(U.sa, sa); gl.uniform1f(U.sb, sb); gl.uniform1f(U.open, open); gl.uniform1f(U.wide, next || i === 0 ? wide : 0); gl.uniform1f(U.line, line);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (i === 0) { const d = cw / vw, half = wide / d; door.style.transform = `translate3d(${(at[0] / d - half * 1.03).toFixed(2)}px, ${(at[1] / d - half * ARCH).toFixed(2)}px, 0) scale(${((half * 2.06) / 100).toFixed(4)})`; }
+      if (i === 0) { // the film covers whatever part of the doorway is on the screen; the wall hides the rest
+        const d = cw / vw, half = wide / d, ax = at[0] / d, ay = at[1] / d, x0 = Math.max(0, ax - half * 1.03), x1 = Math.min(vw, ax + half * 1.03), y0 = Math.max(0, ay - half * ARCH), y1 = Math.min(ch / d, ay + 2);
+        const z = Math.max((x1 - x0) / 486, (y1 - y0) / 864);
+        door.style.transform = `translate3d(${((x0 + x1) / 2 - 243 * z).toFixed(2)}px, ${(y0 + (y1 - y0 - 864 * z) * 0.34).toFixed(2)}px, 0) scale(${z.toFixed(4)})`;
+      }
     }
   }
-  play(i === 0 && k < 0.5);
+  film((p - 0.1) / (FILM - 0.4), dt, i === 0 && k < 0.5);
+  for (const b of beats) { const v = p > 0.45 && i === 0 ? soft(b.a, b.a + 0.5, cur) * (1 - soft(b.b - 0.5, b.b, cur)) * (1 - soft(0.02, 0.25, k)) * soft(0.45, 0.8, p) : 0; if (b.was !== v) { b.was = v; b.el.style.opacity = v; b.el.style.visibility = v ? "visible" : "hidden"; } }
   // Words leave as the door opens and the next ones come once you are inside
-  rooms.forEach((r, n) => { const v = n === i ? 1 - soft(0.04, 0.3, k) : n === i + 1 ? soft(0.72, 1, k) : 0; if (r.was === v) return; r.was = v; r.style.opacity = v; r.style.visibility = v ? "visible" : "hidden"; r.style.transform = `translate3d(0, ${((1 - v) * (n === i ? -18 : 26)).toFixed(1)}px, 0)`; });
-  const dark = i === 0 ? soft(0.55, 0.95, k) : 1; if (shade.was !== dark) { shade.was = dark; shade.style.opacity = dark; }
+  rooms.forEach((r, n) => { const v = n === 0 ? (i === 0 ? 1 - soft(0.12, 0.42, p) : 0) : n === i ? 1 - soft(0.04, 0.3, k) : n === i + 1 ? soft(0.72, 1, k) : 0; if (r.was === v) return; r.was = v; r.style.opacity = v; r.style.visibility = v ? "visible" : "hidden"; r.style.transform = `translate3d(0, ${((1 - v) * (n === i ? -18 : 26)).toFixed(1)}px, 0)`; });
+  const dark = i === 0 ? Math.max(soft(0.55, 0.95, k), small ? soft(0.45, 0.9, p) : 0) : 1; if (shade.was !== dark) { shade.was = dark; shade.style.opacity = dark; }
   const now = k > 0.6 ? i + 1 : i; if (dots.was !== now) { dots.was = now; marks.forEach((m, n) => (n === now ? m.setAttribute("aria-current", "true") : m.removeAttribute("aria-current"))); dots.classList.toggle("is-ink", now === 0); const night = now === 1 || now === 2; bar.classList.toggle("is-light", night); veil.classList.toggle("is-dark", night); }
+  const late = small && i === 0 && cur > 36.8 && k < 0.6; if (veil.late !== late) { veil.late = late; if (dots.was === 0) { bar.classList.toggle("is-light", late); veil.classList.toggle("is-dark", late); } }
   bar.classList.toggle("is-solid", y > house.top + house.h - vh - 60);
 });
 
 /* ---- Pictures in the six panels drift a little slower than the page ---- */
 const drift = $$(".panel .photo").map((el) => ({ img: $("img", el), p: spot(el) }));
 if (!still) jobs.push(() => { for (const d of drift) { const k = (y + vh - d.p.top) / (vh + d.p.h); if (k > -0.05 && k < 1.05) d.img.style.transform = `translate3d(0, ${(-cl(k) * 7.4).toFixed(2)}%, 0)`; } });
-
-new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!film.src) { film.src = best; film.preload = "auto"; } } }, { rootMargin: "1200px" }).observe(film);
-new IntersectionObserver(([e]) => { if (e.isIntersecting) film.play().catch(() => {}); else film.pause(); }, { threshold: 0.15 }).observe(film);
 
 /* ---- The message ---- */
 const form = $(".ask"), msg = $(".msg"), send = $(".send");
